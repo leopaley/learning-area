@@ -98,9 +98,22 @@
 
         // Use fetch() to make the request to the API
         fetch(url).then(function(result) {
+          if(!result.ok) {
+            throw new Error('HTTP error ' + result.status + ' from the NYTimes API');
+          }
           return result.json();
         }).then(function(json) {
           displayResults(json);
+        }).catch(function(err) {
+          console.error('Search request failed: ' + err.message);
+
+          while (section.firstChild) {
+            section.removeChild(section.firstChild);
+          }
+
+          var para = document.createElement('p');
+          para.textContent = 'Could not fetch the search results: ' + err.message;
+          section.appendChild(para);
         });
       }
 

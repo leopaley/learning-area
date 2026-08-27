@@ -79,7 +79,15 @@
         request.responseType = 'text';
 
         request.onload = function() {
+          if(request.status !== 200) {
+            poemDisplay.textContent = 'Could not load ' + url + ': ' + request.status + ' ' + request.statusText;
+            return;
+          }
           poemDisplay.textContent = request.response;
+        };
+
+        request.onerror = function() {
+          poemDisplay.textContent = 'Network error while loading ' + url;
         };
 
         request.send();
