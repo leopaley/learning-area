@@ -13,8 +13,13 @@ request.onload = function() {
     products = request.response;
     initialize();
   } else {
-    console.log('Network request for products.json failed with response ' + request.status + ': ' + request.statusText)
+    console.error('Network request for products.json failed with response ' + request.status + ': ' + request.statusText)
   }
+};
+
+// onerror signifies that the request never completed, e.g. because the network is down
+request.onerror = function() {
+  console.error('Network request for products.json failed');
 };
 
 request.send();
@@ -165,8 +170,12 @@ function initialize() {
           // invoke showProduct
           showProduct(objectURL, product);
       } else {
-        console.log('Network request for "' + product.name + '" image failed with response ' + request.status + ': ' + request.statusText);
+        console.error('Network request for "' + product.name + '" image failed with response ' + request.status + ': ' + request.statusText);
       }
+    };
+
+    request.onerror = function() {
+      console.error('Network request for "' + product.name + '" image failed');
     };
 
     request.send();

@@ -18,6 +18,9 @@ function init() {
     // Open transaction, get object store, and get() each video by name
     let objectStore = db.transaction('videos').objectStore('videos');
     let request = objectStore.get(videos[i].name);
+    request.onerror = function() {
+      console.error('Could not read "' + videos[i].name + '" from the IDB: ' + request.error);
+    };
     request.onsuccess = function() {
       // If the result exists in the database (is not undefined)
       if(request.result) {
@@ -37,12 +40,8 @@ function init() {
     console.log('fetching videos from network');
     // Fetch the MP4 and WebM versions of the video using the fetch() function,
     // then expose their response bodies as blobs
-    let mp4Blob = fetch('videos/' + video.name + '.mp4').then(response =>
-      response.blob()
-    );
-    let webmBlob = fetch('videos/' + video.name + '.webm').then(response =>
-      response.blob()
-    );;
+    let mp4Blob = fetchBlob('videos/' + video.name + '.mp4');
+    let webmBlob = fetchBlob('videos/' + video.name + '.webm');
 
     // Only run the next code when both promises have fulfilled
     Promise.all([mp4Blob, webmBlob]).then(function(values) {
@@ -50,6 +49,19 @@ function init() {
       displayVideo(values[0], values[1], video.name);
       // store it in the IDB using storeVideo()
       storeVideo(values[0], values[1], video.name);
+    }).catch(function(err) {
+      console.error('Could not fetch the "' + video.name + '" videos: ' + err.message);
+    });
+  }
+
+  // Fetch a single file and expose its response body as a blob, rejecting on
+  // an unsuccessful HTTP status so the error isn't turned into an invalid blob
+  function fetchBlob(url) {
+    return fetch(url).then(response => {
+      if(!response.ok) {
+        throw new Error('HTTP error ' + response.status + ' fetching ' + url);
+      }
+      return response.blob();
     });
   }
 
@@ -72,7 +84,7 @@ function storeVideo(mp4Blob, webmBlob, name) {
   }
 
   request.onerror = function() {
-    console.log(request.error);
+    console.error('Record addition failed: ' + request.error);
   }
 
 };
@@ -144,6 +156,7 @@ function storeVideo(mp4Blob, webmBlob, name) {
   if('serviceWorker' in navigator) {
     navigator.serviceWorker
              .register('/learning-area/javascript/apis/client-side-storage/cache-sw/video-store-offline/sw.js')
-             .then(function() { console.log('Service Worker Registered'); });
+             .then(function() { console.log('Service Worker Registered'); })
+             .catch(function(err) { console.error('Service Worker registration failed: ' + err.message); });
   }
 };

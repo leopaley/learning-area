@@ -5,6 +5,9 @@ var products;
 // once the products have been successfully loaded and formatted as a JSON object
 // using response.json(), run the initialize() function
 fetch('products.json').then(function(response) {
+  if(!response.ok) {
+    throw new Error('HTTP error fetching products.json: ' + response.status);
+  }
   return response.json();
 }).then(function(json) {
   products = json;
@@ -147,13 +150,18 @@ function initialize() {
     // Use fetch to fetch the image, and convert the resulting response to a blob
     // Again, if any errors occur we report them in the console.
     fetch(url).then(function(response) {
-        return response.blob();
+      if(!response.ok) {
+        throw new Error('HTTP error fetching ' + url + ': ' + response.status);
+      }
+      return response.blob();
     }).then(function(blob) {
       // Convert the blob to an object URL — this is basically an temporary internal URL
       // that points to an object stored inside the browser
       var objectURL = URL.createObjectURL(blob);
       // invoke showProduct
       showProduct(objectURL, product);
+    }).catch(function(err) {
+      console.error('Fetch problem for "' + product.name + '" image: ' + err.message);
     });
   }
 

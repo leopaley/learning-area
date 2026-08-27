@@ -30,10 +30,27 @@
     request.send();
 
     request.onload = function() {
+      if(request.status !== 200) {
+        console.error('Request for ' + requestURL + ' failed with response ' + request.status + ': ' + request.statusText);
+        return;
+      }
+
       var superHeroesText = request.response;
-      var superHeroes = JSON.parse(superHeroesText);
+      var superHeroes;
+
+      try {
+        superHeroes = JSON.parse(superHeroesText);
+      } catch(err) {
+        console.error('Could not parse the response as JSON: ' + err.message);
+        return;
+      }
+
       populateHeader(superHeroes);
       showHeroes(superHeroes);
+    }
+
+    request.onerror = function() {
+      console.error('Network error while requesting ' + requestURL);
     }
 
     function populateHeader(jsonObj) {

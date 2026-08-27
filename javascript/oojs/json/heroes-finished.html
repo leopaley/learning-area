@@ -30,9 +30,17 @@
     request.send();
 
     request.onload = function() {
+      if(request.status !== 200) {
+        console.error('Request for ' + requestURL + ' failed with response ' + request.status + ': ' + request.statusText);
+        return;
+      }
       var superHeroes = request.response;
       populateHeader(superHeroes);
       showHeroes(superHeroes);
+    }
+
+    request.onerror = function() {
+      console.error('Network error while requesting ' + requestURL);
     }
 
     function populateHeader(jsonObj) {

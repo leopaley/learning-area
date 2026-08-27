@@ -75,9 +75,14 @@
         var url = verse + '.txt';
 
         fetch(url).then(function(response) {
-          response.text().then(function(text) {
-            poemDisplay.textContent = text;
-          });
+          if(!response.ok) {
+            throw new Error('HTTP error ' + response.status + ' loading ' + url);
+          }
+          return response.text();
+        }).then(function(text) {
+          poemDisplay.textContent = text;
+        }).catch(function(err) {
+          poemDisplay.textContent = 'Could not load the verse: ' + err.message;
         });
       };
 

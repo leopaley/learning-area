@@ -71,6 +71,10 @@ window.onload = function() {
       bodyInput.value = '';
     };
 
+    request.onerror = function() {
+      console.error('Note could not be added to the database: ' + request.error);
+    };
+
     // Report on the success of the transaction completing, when everything is done
     transaction.oncomplete = function() {
       console.log('Transaction completed: database modification finished.');
@@ -80,7 +84,7 @@ window.onload = function() {
     };
 
     transaction.onerror = function() {
-      console.log('Transaction not opened due to error');
+      console.error('Transaction not completed due to error: ' + transaction.error);
     };
   }
 
@@ -95,7 +99,13 @@ window.onload = function() {
     // Open our object store and then get a cursor - which iterates through all the
     // different data items in the store
     let objectStore = db.transaction('notes_os').objectStore('notes_os');
-    objectStore.openCursor().onsuccess = function(e) {
+    let cursorRequest = objectStore.openCursor();
+
+    cursorRequest.onerror = function() {
+      console.error('Could not read the notes from the database: ' + cursorRequest.error);
+    };
+
+    cursorRequest.onsuccess = function(e) {
       // Get a reference to the cursor
       let cursor = e.target.result;
 
@@ -154,6 +164,14 @@ window.onload = function() {
     let transaction = db.transaction(['notes_os'], 'readwrite');
     let objectStore = transaction.objectStore('notes_os');
     let request = objectStore.delete(noteId);
+
+    request.onerror = function() {
+      console.error('Note ' + noteId + ' could not be deleted: ' + request.error);
+    };
+
+    transaction.onerror = function() {
+      console.error('Transaction to delete note ' + noteId + ' failed: ' + transaction.error);
+    };
 
     // report that the data item has been deleted
     transaction.oncomplete = function() {
