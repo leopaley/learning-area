@@ -47,7 +47,7 @@
       // Defining a baseURL and key to as part of the request URL
 
       var baseURL = 'https://api.nytimes.com/svc/search/v2/articlesearch.json';
-      var key = '3Cm3bHxG1I3ROE2N94Y8vw7347XEAaQk';
+      var key = 'INSERT-YOUR-API-KEY-HERE';
       var url;
 
       // Grab references to all the DOM elements you'll need to manipulate
@@ -86,15 +86,21 @@
         e.preventDefault();
 
         // Assemble the full URL
-        url = baseURL + '?api-key=' + key + '&page=' + pageNumber + '&q=' + searchTerm.value + '&fq=document_type:("article")';
+        var parameters = new URLSearchParams();
+        parameters.append('api-key', key);
+        parameters.append('page', pageNumber);
+        parameters.append('q', searchTerm.value);
+        parameters.append('fq', 'document_type:("article")');
 
         if(startDate.value !== '') {
-          url += '&begin_date=' + startDate.value;
+          parameters.append('begin_date', startDate.value);
         };
 
         if(endDate.value !== '') {
-          url += '&end_date=' + endDate.value;
+          parameters.append('end_date', endDate.value);
         };
+
+        url = baseURL + '?' + parameters.toString();
 
         // Use fetch() to make the request to the API
         fetch(url).then(function(result) {
@@ -145,7 +151,7 @@
             }
 
             if(current.multimedia.length > 0) {
-              img.src = 'http://www.nytimes.com/' + current.multimedia[0].url;
+              img.src = 'https://www.nytimes.com/' + current.multimedia[0].url;
               img.alt = current.headline.main;
             }
 
